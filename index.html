@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slime Mold Metro — Mapping LA Transit with Physarum</title>
+  <meta name="description" content="A science fair project using the slime mold Physarum polycephalum to design potential metro routes for Los Angeles.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Science Fair 2026</p>
+    <h1>Slime Mold Metro</h1>
+    <p class="lede">Can a brainless, single-celled organism design a better transit network for Los Angeles? We let <em>Physarum polycephalum</em> find the routes and turned its best network into a metro map.</p>
+    <nav class="jump">
+      <a href="#question">Question</a>
+      <a href="#organism">The Mold</a>
+      <a href="#method">Method</a>
+      <a href="#sizes">Experiment Sizes</a>
+      <a href="#map">Map</a>
+      <a href="#results">Results</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section id="question" class="wrap">
+    <h2>The Question</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Research question</h3>
+        <p>If cities in Los Angeles County are represented by food sources sized by population, will <em>Physarum polycephalum</em> grow a network that could serve as a practical metro system, and does the number of cities change how effective that network is?</p>
+      </div>
+      <div class="card">
+        <h3>Hypothesis</h3>
+        <p class="placeholder">Write your hypothesis here, e.g. “If we give the mold more cities, then the network will…, because…”</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="organism" class="wrap">
+    <h2>Meet <em>Physarum polycephalum</em></h2>
+    <div class="grid-2">
+      <div>
+        <p>Physarum polycephalum is a yellow slime mold: a single giant cell with millions of nuclei. It has no brain, but it’s remarkably good at finding food. When it reaches several food sources, it builds a web of tubes between them, then thins out the paths it doesn't need and strengthens the ones that carry the most nutrients.</p>
+        <p>The result balances three things transit planners care about: <strong>short total length</strong> (cheap to build), <strong>efficiency</strong> (quick trips between stops) and <strong>resilience</strong> (backup routes if one link breaks).</p>
+      </div>
+      <div class="card accent">
+        <h3>Why it’s been tried before</h3>
+        <p>In 2010, researchers placed oat flakes in the shape of the cities around Tokyo. The slime mold grew a network strikingly similar to the real Tokyo rail system (Tero et al., <em>Science</em>, 2010). We’re testing the same idea on Los Angeles.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="method" class="wrap">
+    <h2>Method</h2>
+    <ol class="steps">
+      <li><strong>Build the map.</strong> Draw an outline of LA County on an agar plate and mark each city’s location.</li>
+      <li><strong>Place the food.</strong> Put oatmeal on each city. The amount depends on population: <strong>0.1 g of oats = 1,000 people</strong>.</li>
+      <li><strong>Start the mold.</strong> Put the Physarum at Los Angeles (downtown), the biggest “station,” and keep the dish dark, warm and moist.</li>
+      <li><strong>Record growth.</strong> Photograph the dish on a regular schedule until the network settles.</li>
+      <li><strong>Compare sizes.</strong> Repeat with small, medium and large city sets, then pick the most effective network and turn it into a metro map.</li>
+    </ol>
+
+    <div class="calc card">
+      <h3>Oat calculator</h3>
+      <label for="popInput">City population</label>
+      <div class="calc-row">
+        <input id="popInput" type="number" min="0" step="1000" value="100000" inputmode="numeric">
+        <span class="arrow">→</span>
+        <output id="oatOutput">10.0 g</output>
+      </div>
+      <p class="muted small">grams = population ÷ 10,000</p>
+    </div>
+  </section>
+
+  <section id="sizes" class="wrap">
+    <h2>Three Experiment Sizes</h2>
+    <p>Each size uses the most-populated cities in LA County. Medium includes all the small cities plus 10 more, and large adds another 10.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-size="small" aria-selected="true">Small</button>
+      <button role="tab" data-size="medium" aria-selected="false">Medium</button>
+      <button role="tab" data-size="large" aria-selected="false">Large</button>
+    </div>
+    <div class="stats" id="sizeStats"></div>
+    <div class="table-scroll">
+      <table id="cityTable">
+        <thead><tr><th>#</th><th>City</th><th class="num">Population</th><th class="num">Oats</th><th>Added in</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="map" class="wrap">
+    <h2>The Metro Map</h2>
+    <p id="mapCaption">Pick a size to see its cities and network.</p>
+    <div class="tabs" role="tablist" id="mapTabs">
+      <button role="tab" data-size="small" aria-selected="false">Small</button>
+      <button role="tab" data-size="medium" aria-selected="false">Medium</button>
+      <button role="tab" data-size="large" aria-selected="false">Large</button>
+    </div>
+    <div id="leaflet"></div>
+    <div class="legend">
+      <span><i class="dot"></i> City (size = oats)</span>
+      <span><i class="line mold"></i> Mold route</span>
+      <span><i class="line preview"></i> Computer preview (shortest connections, not mold data)</span>
+    </div>
+  </section>
+
+  <section id="results" class="wrap">
+    <h2>Results</h2>
+    <div class="winner card" id="winner"></div>
+    <div class="grid-3" id="trialCards"></div>
+    <div class="card">
+      <h3>Photos</h3>
+      <p class="placeholder">Add photos of each dish here: put the image files in an <code>images/</code> folder and we’ll drop them in.</p>
+    </div>
+  </section>
+
+  <section id="conclusion" class="wrap">
+    <h2>Conclusion</h2>
+    <div class="card">
+      <p class="placeholder">Was your hypothesis supported? Which size made the best network, and why? How could LA Metro use this?</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Science Fair 2026 · Slime Mold Metro</p>
+    <p class="muted small">Population figures: approx. 2020 U.S. Census. Map tiles © OpenStreetMap contributors, © CARTO.</p>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
