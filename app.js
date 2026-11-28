@@ -99,39 +99,93 @@
       .map(([a, b]) => [byName[a], byName[b]])
       .filter(([a, b]) => a && b);
 
-    let km = 0;
+    let km = 0, links = 0;
     if (mold.length) {
       mold.forEach(([a, b]) => {
         km += haversine(a, b);
-        L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: "#b8860b", weight: 5, opacity: 0.9 }).addTo(layer);
+        L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: "#b8860b", weight: 6, opacity: 0.9 }).addTo(layer);
       });
-      caption.textContent = `${LABEL[size]} trial: ${list.length} cities connected by ${mold.length} mold routes (≈${km.toFixed(0)} km of track).`;
+      links = mold.length;
+      caption.textContent = `These are the routes the mold actually grew in the ${LABEL[size].toLowerCase()} trial.`;
     } else {
-      previewNetwork(list).forEach(([a, b, d]) => {
+      const edges = previewNetwork(list);
+      edges.forEach(([a, b, d]) => {
         km += d;
         L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: "#6b8f71", weight: 3, dashArray: "6 6" }).addTo(layer);
       });
-      caption.textContent = `${LABEL[size]}: ${list.length} cities. No mold results entered yet, so this shows a computer preview of the shortest network that connects them (≈${km.toFixed(0)} km). Add mold routes in data.js to replace it.`;
+      links = edges.length;
+      caption.textContent = `No mold results entered for this size yet. The dashed lines are a computer preview of the shortest network connecting these cities. Add mold routes in data.js to replace them.`;
     }
 
+    const totalPop = list.reduce((s, c) => s + c.pop, 0);
+    document.getElementById("mapStats").innerHTML = `
+      <div class="stat"><b>${list.length}</b><span>stations</span></div>
+      <div class="stat"><b>${links}</b><span>${mold.length ? "mold routes" : "preview links"}</span></div>
+      <div class="stat"><b>≈${km.toFixed(0)} km</b><span>of track</span></div>
+      <div class="stat"><b>${(totalPop / 1e6).toFixed(1)}M</b><span>people served</span></div>`;
+    document.getElementById("bestBadge").hidden = D.mostEffective !== size;
+
+    const stationList = document.getElementById("stationList");
+    stationList.innerHTML = "";
     list.forEach((c) => {
       const g = grams(c.pop);
-      L.circleMarker([c.lat, c.lng], {
+      const marker = L.circleMarker([c.lat, c.lng], {
         radius: Math.max(5, Math.sqrt(g) * 1.6),
         color: "#b8860b", weight: 2, fillColor: "#e8b417", fillOpacity: 0.85,
       })
         .bindTooltip(c.name, { permanent: list.length <= 20 || c.pop > 100000, direction: "right", className: "station-label", offset: [6, 0] })
         .bindPopup(`<b>${c.name}</b><br>Population: ${fmtN(c.pop)}<br>Oatmeal: ${fmtG(g)}`)
         .addTo(layer);
+
+      const li = document.createElement("li");
+      li.innerHTML = `<button type="button">${c.name}<span class="g">${fmtG(g)}</span></button>`;
+      li.firstChild.addEventListener("click", () => {
+        map.flyTo([c.lat, c.lng], 12, { duration: 0.8 });
+        marker.openPopup();
+        if (window.matchMedia("(max-width: 820px)").matches)
+          document.getElementById("leaflet").scrollIntoView({ behavior: "smooth" });
+      });
+      stationList.appendChild(li);
     });
 
-    map.fitBounds(L.latLngBounds(list.map((c) => [c.lat, c.lng])).pad(0.12));
+    lastBounds = L.latLngBounds(list.map((c) => [c.lat, c.lng])).pad(0.12);
+    map.fitBounds(lastBounds);
   }
 
+  let lastBounds = null;
   const startSize = D.mostEffective || "small";
   const selectMapTab = wireTabs(document.getElementById("mapTabs"), renderMap);
   selectMapTab(startSize);
   renderMap(startSize);
+
+  // ---------- Page tabs (Metro Map / The Project) ----------
+  const pages = document.querySelectorAll(".page");
+  const pageLinks = document.querySelectorAll(".pagetabs a");
+
+  function showPage(name, scrollTarget) {
+    pages.forEach((p) => (p.hidden = p.dataset.page !== name));
+    pageLinks.forEach((a) => a.setAttribute("aria-selected", String(a.dataset.page === name)));
+    if (name === "map") {
+      window.scrollTo(0, 0);
+      // Leaflet must re-measure after its container becomes visible.
+      setTimeout(() => { map.invalidateSize(); if (lastBounds) map.fitBounds(lastBounds); }, 0);
+    } else if (scrollTarget) {
+      scrollTarget.scrollIntoView();
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  function route() {
+    const id = location.hash.slice(1) || "map";
+    if (id === "map") return showPage("map");
+    if (id === "project") return showPage("project");
+    const el = document.getElementById(id);
+    if (el && el.closest("#page-project")) return showPage("project", el);
+    showPage("map");
+  }
+  window.addEventListener("hashchange", route);
+  route();
 
   // ---------- Results ----------
   const winner = document.getElementById("winner");

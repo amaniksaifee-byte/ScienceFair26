@@ -13,6 +13,49 @@
 </head>
 <body>
 
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#map"><span class="blob"></span>Slime Mold Metro</a>
+    <nav class="pagetabs" role="tablist" aria-label="Site sections">
+      <a href="#map" role="tab" data-page="map">Metro Map</a>
+      <a href="#project" role="tab" data-page="project">The Project</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ======================= MAP TAB ======================= -->
+<section id="page-map" class="page map-page" data-page="map">
+  <div id="leaflet" aria-label="Map of proposed Los Angeles metro network"></div>
+
+  <aside class="map-panel">
+    <p class="eyebrow">Proposed LA Metro</p>
+    <h1 class="panel-title">Designed by slime mold</h1>
+    <p class="muted small">Each stop is a city in LA County. The dots are sized by how much oatmeal stood in for that city's population (0.1 g = 1,000 people).</p>
+
+    <div class="tabs" role="tablist" id="mapTabs">
+      <button role="tab" data-size="small" aria-selected="false">Small</button>
+      <button role="tab" data-size="medium" aria-selected="false">Medium</button>
+      <button role="tab" data-size="large" aria-selected="false">Large</button>
+    </div>
+    <p class="best-badge" id="bestBadge" hidden>★ Most effective network</p>
+
+    <div class="stats compact" id="mapStats"></div>
+    <p id="mapCaption" class="caption"></p>
+
+    <div class="legend">
+      <span><i class="dot"></i> Station (size = oats)</span>
+      <span><i class="line mold"></i> Mold route</span>
+      <span><i class="line preview"></i> Computer preview (not mold data)</span>
+    </div>
+
+    <h2 class="panel-sub">Stations</h2>
+    <ol class="station-list" id="stationList"></ol>
+  </aside>
+</section>
+
+<!-- ===================== PROJECT TAB ===================== -->
+<div id="page-project" class="page" data-page="project" hidden>
+
 <header class="hero">
   <div class="wrap">
     <p class="eyebrow">Science Fair 2026</p>
@@ -23,8 +66,8 @@
       <a href="#organism">The Mold</a>
       <a href="#method">Method</a>
       <a href="#sizes">Experiment Sizes</a>
-      <a href="#map">Map</a>
       <a href="#results">Results</a>
+      <a href="#map" class="go-map">View the map →</a>
     </nav>
   </div>
 </header>
@@ -98,22 +141,6 @@
     </div>
   </section>
 
-  <section id="map" class="wrap">
-    <h2>The Metro Map</h2>
-    <p id="mapCaption">Pick a size to see its cities and network.</p>
-    <div class="tabs" role="tablist" id="mapTabs">
-      <button role="tab" data-size="small" aria-selected="false">Small</button>
-      <button role="tab" data-size="medium" aria-selected="false">Medium</button>
-      <button role="tab" data-size="large" aria-selected="false">Large</button>
-    </div>
-    <div id="leaflet"></div>
-    <div class="legend">
-      <span><i class="dot"></i> City (size = oats)</span>
-      <span><i class="line mold"></i> Mold route</span>
-      <span><i class="line preview"></i> Computer preview (shortest connections, not mold data)</span>
-    </div>
-  </section>
-
   <section id="results" class="wrap">
     <h2>Results</h2>
     <div class="winner card" id="winner"></div>
@@ -139,6 +166,7 @@
     <p class="muted small">Population figures: approx. 2020 U.S. Census. Map tiles © OpenStreetMap contributors, © CARTO.</p>
   </div>
 </footer>
+</div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="data.js"></script>
